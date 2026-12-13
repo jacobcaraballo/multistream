@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.19.17] - 2026-12-13
+
+### Bug Fixes
+
+- **vods**: Load Kick VODs from Kick's new API and preview every 10 seconds ([e4f5bcc](https://github.com/jacobcaraballo/multistream/commit/e4f5bcc544a060f441d0e6651add59fb9f652a80))
+
 ## [0.19.16] - 2026-11-06
 
 ### Features
