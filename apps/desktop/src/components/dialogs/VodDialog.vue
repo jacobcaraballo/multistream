@@ -166,7 +166,11 @@ async function addByRef(target: VodRef) {
   status.value = "resolving";
   errorKey.value = "";
   try {
-    const vod = await invoke<Vod>("vod_get", { platform: target.platform, id: target.id });
+    const vod = await invoke<Vod>("vod_get", {
+      platform: target.platform,
+      id: target.id,
+      channel: target.channel,
+    });
     addVod(vod);
     query.value = "";
     status.value = "idle";

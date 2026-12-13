@@ -314,6 +314,7 @@ async function loadVod() {
     url = await invoke<string>("vod_get_playback_url", {
       platform: props.vod.platform,
       id: props.vod.id,
+      channel: props.vod.channel,
     });
   } catch (err) {
     if (isDisposed || loadId !== currentLoadId) return;
@@ -621,7 +622,11 @@ function startStatusPolling() {
   if (statusPoll || props.vod.platform !== "kick") return;
   statusPoll = setInterval(async () => {
     try {
-      const fresh = await invoke<Vod>("vod_get", { platform: "kick", id: props.vod.id });
+      const fresh = await invoke<Vod>("vod_get", {
+        platform: "kick",
+        id: props.vod.id,
+        channel: props.vod.channel,
+      });
       updateVod(props.streamId, {
         isRecording: fresh.isRecording,
         durationSeconds: fresh.durationSeconds,

@@ -1,7 +1,8 @@
 //! Seek-bar preview thumbnails.
 //!
-//! Twitch publishes a storyboard (grid sprite sheets) for finished VODs. Kick records on AWS IVS,
-//! which writes one full frame every 60 seconds, also while the broadcast is still recording.
+//! Twitch publishes a storyboard (grid sprite sheets) for finished VODs. Kick publishes one too
+//! (see `kick::get_previews`), and records on AWS IVS, which also writes one full frame every
+//! 60 seconds: the fallback when the storyboard is missing.
 
 use serde::Serialize;
 use serde_json::Value;

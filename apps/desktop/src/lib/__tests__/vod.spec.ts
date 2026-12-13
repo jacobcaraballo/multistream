@@ -47,7 +47,26 @@ describe("parseVodUrl", () => {
     const result = parseVodUrl(input);
 
     // Assert
-    expect(result).toEqual({ platform: "kick", id: "6c3676a7-b79a-497b-bbed-a065c16606d1" });
+    expect(result).toEqual({
+      platform: "kick",
+      id: "6c3676a7-b79a-497b-bbed-a065c16606d1",
+      channel: "xqc",
+    });
+  });
+
+  it("should keep the channel of a Kick VOD link, lowercased", () => {
+    // Arrange
+    const input = "kick.com/Westcol/videos/01a26c10-3ff0-745d-9251-172803464cfb?t=10";
+
+    // Act
+    const result = parseVodUrl(input);
+
+    // Assert
+    expect(result).toEqual({
+      platform: "kick",
+      id: "01a26c10-3ff0-745d-9251-172803464cfb",
+      channel: "westcol",
+    });
   });
 
   it.each([
@@ -56,6 +75,7 @@ describe("parseVodUrl", () => {
     "https://www.twitch.tv/videos/abc",
     "https://kick.com/xqc",
     "https://kick.com/xqc/videos/not-a-uuid",
+    "https://kick.com/videos/01a26c10-3ff0-745d-9251-172803464cfb",
     "https://youtube.com/watch?v=dQw4w9WgXcQ",
     "ibai",
     "",

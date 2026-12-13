@@ -27,12 +27,15 @@ export interface VodPage {
 export interface VodRef {
   platform: VodPlatform;
   id: string;
+  /** Kick looks VODs up per channel, so its links carry the channel's slug. */
+  channel?: string;
 }
 
 export const isVodPlatform = (platform: Platform | string): platform is VodPlatform =>
   (VOD_PLATFORMS as readonly string[]).includes(platform);
 
 const KICK_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const KICK_SLUG = /^[\w-]{1,64}$/;
 
 /**
  * Extracts a VOD reference from a Twitch (`twitch.tv/videos/123`) or
@@ -61,7 +64,10 @@ export function parseVodUrl(input: string): VodRef | null {
   if (host === "kick.com") {
     const idx = parts.indexOf("videos");
     const id = idx >= 0 ? parts[idx + 1] : undefined;
-    return id && KICK_UUID.test(id) ? { platform: "kick", id: id.toLowerCase() } : null;
+    const channel = idx > 0 ? parts[idx - 1] : undefined;
+    return id && KICK_UUID.test(id) && channel && KICK_SLUG.test(channel)
+      ? { platform: "kick", id: id.toLowerCase(), channel: channel.toLowerCase() }
+      : null;
   }
 
   return null;

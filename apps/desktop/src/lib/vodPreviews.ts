@@ -1,8 +1,9 @@
 /**
  * Seek-bar preview thumbnails (backend command `vod_previews`).
  *
- * Twitch storyboards are grid sprite sheets for finished VODs. Kick (AWS IVS) writes a full frame
- * every 60 seconds, also while a broadcast is still recording.
+ * Twitch storyboards are grid sprite sheets for finished VODs. Kick has 10-second sprite sheets
+ * that grow while a broadcast records; the full frames AWS IVS writes every 60 seconds are its
+ * fallback.
  */
 
 export type VodPreviews =

@@ -309,7 +309,11 @@ const handleAddStream = async () => {
   if (vodRef) {
     isResolvingLive.value = true;
     try {
-      const vod = await invoke<Vod>("vod_get", { platform: vodRef.platform, id: vodRef.id });
+      const vod = await invoke<Vod>("vod_get", {
+        platform: vodRef.platform,
+        id: vodRef.id,
+        channel: vodRef.channel,
+      });
       if (addVod(vod)) {
         channelName.value = "";
         emit("update:open", false);

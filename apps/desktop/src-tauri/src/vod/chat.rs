@@ -2,9 +2,6 @@
 //! so the existing chat renderer can display them, plus `offset_seconds`: how far into the
 //! VOD the message appears, which the frontend compares with the player's media time.
 
-use std::collections::HashMap;
-use std::sync::{Mutex, OnceLock};
-
 use chrono::{DateTime, SecondsFormat, Utc};
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -209,38 +206,6 @@ async fn twitch_chat(
     Ok(parse_twitch_comments(&body, channel))
 }
 
-fn kick_channel_ids() -> &'static Mutex<HashMap<String, u64>> {
-    static IDS: OnceLock<Mutex<HashMap<String, u64>>> = OnceLock::new();
-    IDS.get_or_init(|| Mutex::new(HashMap::new()))
-}
-
-async fn kick_channel_id(slug: &str) -> Result<u64, VodError> {
-    if let Some(id) = kick_channel_ids()
-        .lock()
-        .ok()
-        .and_then(|ids| ids.get(slug).copied())
-    {
-        return Ok(id);
-    }
-
-    let res = http_client()
-        .get(format!("https://kick.com/api/v2/channels/{}", slug))
-        .header("Accept", "application/json")
-        .send()
-        .await?;
-    if !res.status().is_success() {
-        return Err(VodError::NotFound("Kick channel".into()));
-    }
-    let body: Value = res.json().await?;
-    let id = body["id"]
-        .as_u64()
-        .ok_or_else(|| VodError::NotFound("Kick channel".into()))?;
-    if let Ok(mut ids) = kick_channel_ids().lock() {
-        ids.insert(slug.to_string(), id);
-    }
-    Ok(id)
-}
-
 fn kick_start_time(started_at_ms: i64, offset_seconds: u64) -> Option<String> {
     let ms = started_at_ms.checked_add((offset_seconds as i64).checked_mul(1000)?)?;
     DateTime::<Utc>::from_timestamp_millis(ms)
@@ -259,7 +224,7 @@ async fn kick_chat(
     }
     let start = kick_start_time(started_at_ms, offset_seconds)
         .ok_or_else(|| VodError::Validation("Invalid start time".into()))?;
-    let channel_id = kick_channel_id(&slug).await?;
+    let channel_id = super::kick::channel_id(&slug).await?;
 
     let res = http_client()
         .get(format!(
